@@ -1,4 +1,4 @@
- import * as THREE from 'three';
+import * as THREE from 'three';
 
 export class AIController {
   constructor(scene, sound) {
@@ -10,7 +10,7 @@ export class AIController {
     this.score = 0;
   }
 
-  spawnWave(count, createCharFn, enemyUrl) {
+  spawnWave(count, createCharFn, zombieUrl) {
     const spawns = [
       new THREE.Vector3(-12, 0, -20),
       new THREE.Vector3(0, 0, -24),
@@ -21,20 +21,22 @@ export class AIController {
 
     const tasks = [];
     for (let i = 0; i < count; i++) {
-      const pos = spawns[i % spawns.length].clone().add(new THREE.Vector3((Math.random() - 0.5) * 4, 0, (Math.random() - 0.5) * 4));
+      const pos = spawns[i % spawns.length]
+        .clone()
+        .add(new THREE.Vector3((Math.random() - 0.5) * 4, 0, (Math.random() - 0.5) * 4));
       tasks.push(
         createCharFn({
-          url: enemyUrl,
-          name: `Terrorist_${this.wave}_${i + 1}`,
-          tintHex: 0xfca5a5,
+          url: zombieUrl,
+          name: `Zombie_${this.wave}_${i + 1}`,
+          tintHex: 0xdcfce7,
           position: pos,
           scene: this.scene,
         }).then((char) => {
           this.enemies.push({
             char,
-            hp: 90 + (this.wave - 1) * 15,
+            hp: 95 + (this.wave - 1) * 18,
             dead: false,
-            shootCooldown: 1 + Math.random() * 1.5,
+            attackCooldown: 0.8 + Math.random() * 0.8,
           });
         })
       );
@@ -43,18 +45,21 @@ export class AIController {
   }
 
   spawnPickup(pos) {
-    const isHeal = Math.random() < 0.6;
+    const isHeal = Math.random() < 0.65;
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.7, 0.45, 0.7),
-      new THREE.MeshStandardMaterial({ color: isHeal ? 0x22c55e : 0x3b82f6, emissive: isHeal ? 0x14532d : 0x1e3a8a })
+      new THREE.MeshStandardMaterial({
+        color: isHeal ? 0x22c55e : 0x3b82f6,
+        emissive: isHeal ? 0x14532d : 0x1e3a8a,
+      })
     );
     mesh.position.set(pos.x, 0.35, pos.z);
     this.scene.add(mesh);
     this.pickups.push({ mesh, type: isHeal ? 'hp' : 'armor' });
   }
 
-  update(dt, playerPos, squad, onPlayerHit, onPlayerPickup, createCharFn, enemyUrl, dropChance) {
-    // Đồng đội bám theo & bắn địch gần nhất
+  update(dt, playerPos, squad, onPlayerHit, onPlayerPickup, createCharFn, zombieUrl, dropChance) {
+    // 2 đồng đội bám theo & bắn Zombie gần nhất
     squad.forEach((npc, idx) => {
       const anchor = playerPos.clone().add(new THREE.Vector3(idx === 0 ? -3.2 : 3.2, -1.7, -2.5));
       const toAnchor = anchor.clone().sub(npc.model.position);
@@ -62,7 +67,7 @@ export class AIController {
       const dist = toAnchor.length();
       if (dist > 1.2) {
         toAnchor.normalize();
-        npc.model.position.addScaledVector(toAnchor, Math.min(dist, 5.2 * dt));
+        npc.model.position.addScaledVector(toAnchor, Math.min(dist, 5.4 * dt));
         npc.setMode('run');
       } else {
         npc.setMode('idle');
@@ -73,39 +78,41 @@ export class AIController {
         npc.model.lookAt(target.char.model.position.x, npc.model.position.y, target.char.model.position.z);
         npc.shootCooldown = (npc.shootCooldown || 0.7) - dt;
         if (npc.shootCooldown <= 0) {
-          npc.shootCooldown = 0.75 + Math.random() * 0.4;
+          npc.shootCooldown = 0.65 + Math.random() * 0.35;
           npc.shoot();
-          target.hp -= 14;
+          target.hp -= 16;
           if (target.hp <= 0 && !target.dead) {
-            this._killEnemy(target, dropChance);
+            this._killZombie(target, dropChance);
           }
         }
       }
-      npc.update(dt, dist > 1.2 ? 4 : 0);
+      npc.update(dt, dist > 1.2 ? 4.2 : 0);
     });
 
-    // Khủng bố tiến công & bắn
-    for (const e of this.enemies) {
-      if (e.dead) continue;
+    // Zombie lao tới cào/đánh cận chiến
+    for (const z of this.enemies) {
+      if (z.dead) continue;
       const toPlayer = new THREE.Vector3(playerPos.x, 0, playerPos.z).sub(
-        new THREE.Vector3(e.char.model.position.x, 0, e.char.model.position.z)
+        new THREE.Vector3(z.char.model.position.x, 0, z.char.model.position.z)
       );
       const dist = toPlayer.length();
-      e.char.model.lookAt(playerPos.x, e.char.model.position.y, playerPos.z);
+      z.char.model.lookAt(playerPos.x, z.char.model.position.y, playerPos.z);
 
-      if (dist > 11) {
+      if (dist > 1.8) {
         toPlayer.normalize();
-        e.char.model.position.addScaledVector(toPlayer, 3.3 * dt);
-        e.char.setMode('run');
-        e.char.update(dt, 3.3);
+        const speed = 2.9 + Math.min(2.2, this.wave * 0.18);
+        z.char.model.position.addScaledVector(toPlayer, speed * dt);
+        z.char.model.rotation.z = Math.sin(performance.now() * 0.008) * 0.08; // lảo đảo kiểu zombie
+        z.char.setMode('run');
+        z.char.update(dt, speed);
       } else {
-        e.char.setMode('idle');
-        e.char.update(dt, 0);
-        e.shootCooldown -= dt;
-        if (e.shootCooldown <= 0) {
-          e.shootCooldown = Math.max(0.65, 1.8 - this.wave * 0.12);
-          e.char.shoot();
-          if (Math.random() < 0.45) onPlayerHit(8 + Math.min(10, this.wave * 2));
+        z.char.setMode('idle');
+        z.char.update(dt, 0);
+        z.attackCooldown -= dt;
+        if (z.attackCooldown <= 0) {
+          z.attackCooldown = Math.max(0.55, 1.25 - this.wave * 0.06);
+          z.char.shoot();
+          onPlayerHit(10 + Math.min(12, this.wave * 2));
         }
       }
     }
@@ -127,11 +134,11 @@ export class AIController {
       this.enemies.forEach((e) => this.scene.remove(e.char.model));
       this.enemies = [];
       this.wave += 1;
-      this.spawnWave(3 + this.wave * 2, createCharFn, enemyUrl).catch(() => {});
+      this.spawnWave(4 + this.wave * 2, createCharFn, zombieUrl).catch(() => {});
     }
   }
 
-  _killEnemy(enemy, dropChance) {
+  _killZombie(enemy, dropChance) {
     enemy.dead = true;
     enemy.char.setMode('dead');
     this.score += 100;
