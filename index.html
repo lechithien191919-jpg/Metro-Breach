@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Metro Breach</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <div id="top-bar">
+      <span id="wave-info">WAVE 1</span>
+      <span id="score-info">SCORE: 0</span>
+    </div>
+    <div id="crosshair">+</div>
+    <div id="bottom-bar">
+      <div id="hp-text">HP: 100 | ARMOR: 100</div>
+      <div id="ammo-text">AK-47: 30/30</div>
+    </div>
+  </div>
+
+  <div id="touch-ui">
+    <div id="move-pad"></div>
+    <div id="action-btns">
+      <button id="btn-fire" type="button">BẮN</button>
+      <button id="btn-ads" type="button">NGẮM</button>
+      <button id="btn-reload" type="button">NẠP</button>
+      <button id="btn-swap" type="button">ĐỔI</button>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
