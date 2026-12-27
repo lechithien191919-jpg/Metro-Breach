@@ -1,3 +1,12 @@
+window.addEventListener('error', (e) => {
+  const box = document.createElement('pre');
+  box.style.cssText = 'position:fixed;inset:12px;z-index:9999;background:rgba(0,0,0,.85);color:#f87171;padding:12px;border-radius:8px;overflow:auto;font-size:12px;';
+  box.textContent = `ERR: ${e.message}\n${e.filename}:${e.lineno}`;
+  document.body.appendChild(box);
+});
+window.addEventListener('unhandledrejection', (e) => {
+  console.error('Promise err:', e.reason);
+});
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { buildCityWorld } from './world.js';
