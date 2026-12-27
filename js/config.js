@@ -5,8 +5,9 @@ export const CONFIG = {
     pistol: { name: 'Pistol', magSize: 15, fireRate: 0.22, recoilPitch: 0.015, damage: 26 },
   },
   models: {
+    player: './assets/models/player_fbi/scene.gltf',
     police: './assets/models/police/scene.gltf',
-    terrorist: './assets/models/terrorist/scene.gltf',
+    zombie: './assets/models/zombie/scene.gltf',
   },
   dropChance: 0.35,
 };
