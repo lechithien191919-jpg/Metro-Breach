@@ -1,3 +1,11 @@
+<script>
+  window.addEventListener('error', (e) => {
+    const b = document.createElement('pre');
+    b.style.cssText = 'position:fixed;inset:12px;z-index:9999;background:rgba(0,0,0,.88);color:#f87171;padding:12px;border-radius:8px;overflow:auto;font-size:12px;';
+    b.textContent = `MOD/SCRIPT ERR: ${e.message}\n${e.filename || ''}:${e.lineno || ''}`;
+    document.body.appendChild(b);
+  });
+</script>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
